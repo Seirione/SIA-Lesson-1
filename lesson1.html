@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction to System Integration and Architecture (SIA) | BSU - CIS</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy-dark: #0b2545;
+            --navy-mid: #134074;
+            --blue-accent: #0d6efd;
+            --blue-soft: #e7f1ff;
+            --slate-bg: #f4f7fb;
+            --sidebar-width: 290px;
+            --topbar-height: 76px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--slate-bg);
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling (Desktop Fixed) */
+        .sidebar-desktop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--navy-dark) 0%, #0e325c 100%);
+            color: #ffffff;
+            z-index: 1030;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 20px rgba(11, 37, 69, 0.15);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 1.25rem 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bsu-badge-icon {
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            color: #ffc107;
+            flex-shrink: 0;
+        }
+
+        .sidebar-progress-box {
+            margin: 0.85rem 1.15rem 0.25rem;
+            padding: 0.65rem 0.85rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+        }
+
+        .sidebar-search {
+            padding: 0.75rem 1.15rem 0.5rem;
+        }
+
+        .sidebar-search input {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border-radius: 10px;
+            font-size: 0.875rem;
+        }
+
+        .sidebar-search input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .sidebar-search input:focus {
+            background-color: rgba(255, 255, 255, 0.16);
+            border-color: #6ea8fe;
+            color: #fff;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.65rem 0.85rem 1.5rem;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .nav-section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 0.45rem 0.75rem 0.35rem;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.62rem 0.8rem;
+            color: rgba(255, 255, 255, 0.82);
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 0.86rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-link-text {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            min-width: 0;
+        }
+
+        .sidebar-link-text span {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-link i.nav-icon {
+            font-size: 1rem;
+            opacity: 0.85;
+            flex-shrink: 0;
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+
+        .sidebar-link.active {
+            background-color: var(--blue-accent);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(13, 110, 253, 0.35);
+        }
+
+        .check-badge {
+            display: none;
+            color: #4ade80;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .sidebar-link.completed .check-badge {
+            display: inline-flex;
+        }
+
+        .sidebar-footer {
+            padding: 0.9rem 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.12);
+        }
+
+        /* Offcanvas Mobile Sidebar */
+        .offcanvas-sidebar {
+            background: linear-gradient(180deg, var(--navy-dark) 0%, #0e325c 100%);
+            color: #fff;
+            width: 295px !important;
+        }
+
+        /* Main Wrapper */
+        .main-wrapper {
+            margin-left: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+        }
+
+        @media (min-width: 992px) {
+            .main-wrapper {
+                margin-left: var(--sidebar-width);
+            }
+        }
+
+        /* Top Header */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+            min-height: var(--topbar-height);
+            box-shadow: 0 2px 12px rgba(11, 37, 69, 0.04);
+        }
+
+        .instructor-pill {
+            background: linear-gradient(135deg, var(--blue-soft) 0%, #d8e9ff 100%);
+            color: var(--navy-dark);
+            border: 1px solid #b6d4fe;
+            border-radius: 50px;
+            padding: 0.4rem 0.95rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .progress-pill {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-radius: 50px;
+            padding: 0.38rem 0.9rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        /* Section Cards & Styling */
+        .lecture-section {
+            scroll-margin-top: calc(var(--topbar-height) + 20px);
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header-card {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 60%, #0d6efd 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(11, 37, 69, 0.14);
+        }
+
+        .content-card {
+            background: #ffffff;
+            border: 1px solid #e6edf5;
+            border-radius: 16px;
+            box-shadow: 0 4px 14px rgba(11, 37, 69, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .content-card:hover {
+            box-shadow: 0 8px 24px rgba(11, 37, 69, 0.08);
+        }
+
+        .section-title-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .section-number-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--blue-accent);
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+        }
+
+        /* 5-Layer Stacked Diagram */
+        .layer-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .layer-item {
+            border-radius: 14px;
+            padding: 1rem 1.25rem;
+            color: #fff;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            box-shadow: 0 4px 10px rgba(11, 37, 69, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .layer-item:hover {
+            transform: scale(1.01);
+        }
+
+        .layer-01 { background: linear-gradient(90deg, #0b2545 0%, #164b8a 100%); }
+        .layer-02 { background: linear-gradient(90deg, #134074 0%, #1d63b8 100%); }
+        .layer-03 { background: linear-gradient(90deg, #0d6efd 0%, #3b82f6 100%); }
+        .layer-04 { background: linear-gradient(90deg, #0284c7 0%, #0ea5e9 100%); }
+        .layer-05 { background: linear-gradient(90deg, #1e3a5f 0%, #334155 100%); }
+
+        .layer-chip {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            padding: 0.25rem 0.7rem;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 500;
+        }
+
+        /* 4-Step Process Flow */
+        .process-step-card {
+            background: #ffffff;
+            border: 1px solid #dce6f2;
+            border-top: 4px solid var(--blue-accent);
+            border-radius: 14px;
+            padding: 1.25rem;
+            height: 100%;
+            position: relative;
+        }
+
+        .step-num-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--blue-soft);
+            color: var(--blue-accent);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Architecture Type Cards */
+        .arch-icon-box {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--blue-soft);
+            color: var(--blue-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            margin-bottom: 0.85rem;
+        }
+
+        /* Custom Table */
+        .table-sia thead th {
+            background-color: var(--navy-dark);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            border: none;
+            padding: 0.9rem 1rem;
+        }
+
+        .table-sia tbody td {
+            font-size: 0.88rem;
+            vertical-align: middle;
+            padding: 0.85rem 1rem;
+            border-color: #e9eff7;
+        }
+
+        /* SVG Diagram Container */
+        .diagram-box {
+            background: #f8fbff;
+            border: 1px dashed #bfd4f2;
+            border-radius: 14px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .diagram-box svg {
+            width: 100%;
+            max-width: 420px;
+            height: auto;
+        }
+
+        /* Quick Check Scenario Quiz Card */
+        .quiz-card {
+            background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+            border: 1px solid #cfe2ff;
+            border-left: 5px solid var(--blue-accent);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(13, 110, 253, 0.06);
+        }
+
+        .quiz-card.quiz-solved {
+            border-left-color: #198754;
+            border-color: #badbcc;
+            background: linear-gradient(180deg, #f4fcf7 0%, #ffffff 100%);
+        }
+
+        .quiz-option-btn {
+            text-align: left;
+            border-radius: 12px;
+            padding: 0.72rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1.5px solid #dbe4f0;
+            background-color: #ffffff;
+            color: #1e293b;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.65rem;
+            width: 100%;
+        }
+
+        .quiz-option-btn:hover:not(:disabled) {
+            background-color: var(--blue-soft);
+            border-color: var(--blue-accent);
+            color: var(--navy-dark);
+            transform: translateY(-1px);
+        }
+
+        .quiz-option-btn .opt-letter {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: #e9eff7;
+            color: var(--navy-dark);
+            font-weight: 700;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .quiz-option-btn.btn-success {
+            background-color: #198754 !important;
+            border-color: #198754 !important;
+            color: #ffffff !important;
+        }
+
+        .quiz-option-btn.btn-success .opt-letter {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        .quiz-option-btn.btn-danger {
+            background-color: #dc3545 !important;
+            border-color: #dc3545 !important;
+            color: #ffffff !important;
+        }
+
+        .quiz-option-btn.btn-danger .opt-letter {
+            background-color: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }
+
+        /* Search highlight */
+        .section-hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- DESKTOP FIXED SIDEBAR -->
+    <aside class="sidebar-desktop d-none d-lg-flex">
+        <div class="sidebar-brand">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bsu-badge-icon">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div>
+                    <div class="fw-bold small text-uppercase text-warning" style="letter-spacing: 0.04em;">BSU • CIS </div>
+                    <div class="fw-semibold" style="font-size: 0.95rem; line-height: 1.2;">WELCOME SA MODULE ONE</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Counter in Sidebar -->
+        <div class="sidebar-progress-box">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-semibold text-white-50">Quick Check Progress</span>
+                <span class="badge bg-success rounded-pill" id="sidebarProgressText">0 / 8</span>
+            </div>
+            <div class="progress" style="height: 6px; background-color: rgba(255,255,255,0.18);">
+                <div class="progress-bar bg-success" id="sidebarProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="8"></div>
+            </div>
+        </div>
+
+        <!-- Search Filter -->
+        <div class="sidebar-search">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-transparent border-end-0 text-white-50" style="border-color: rgba(255,255,255,0.18);">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text" id="desktopSearch" class="form-control border-start-0" placeholder="Filter lecture modules..." aria-label="Filter lecture modules">
+            </div>
+        </div>
+
+        <nav class="sidebar-nav" id="desktopNav">
+            <div class="nav-section-label">Lecture Modules</div>
+            <a href="#section-1" class="sidebar-link active" data-module-link="1">
+                <div class="sidebar-link-text"><i class="bi bi-compass nav-icon"></i><span>1. What is SIA?</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+            <a href="#section-2" class="sidebar-link" data-module-link="2">
+                <div class="sidebar-link-text"><i class="bi bi-layers-fill nav-icon"></i><span>2. Key Components</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+            <a href="#section-3" class="sidebar-link" data-module-link="3">
+                <div class="sidebar-link-text"><i class="bi bi-grid-3x3-gap-fill nav-icon"></i><span>3. Types of Architecture</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+            <a href="#section-4" class="sidebar-link" data-module-link="4">
+                <div class="sidebar-link-text"><i class="bi bi-diagram-3-fill nav-icon"></i><span>4. Designing Architecture</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+            <a href="#section-5" class="sidebar-link" data-module-link="5">
+                <div class="sidebar-link-text"><i class="bi bi-plugin nav-icon"></i><span>5. System Integration</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+            <a href="#section-6" class="sidebar-link" data-module-link="6">
+                <div class="sidebar-link-text"><i class="bi bi-link-45deg nav-icon"></i><span>6. Types & Connectors</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+            <a href="#section-7" class="sidebar-link" data-module-link="7">
+                <div class="sidebar-link-text"><i class="bi bi-hdd-network-fill nav-icon"></i><span>7. Integration Models</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+            <a href="#section-8" class="sidebar-link" data-module-link="8">
+                <div class="sidebar-link-text"><i class="bi bi-check2-circle nav-icon"></i><span>8. Deployment & SIs</span></div>
+                <i class="bi bi-check-circle-fill check-badge" title="Completed"></i>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="fw-semibold text-white">Benguet State University</div>
+            <div>La Trinidad, Benguet</div>
+        </div>
+    </aside>
+
+    <!-- MOBILE OFFCANVAS SIDEBAR -->
+    <div class="offcanvas offcanvas-start offcanvas-sidebar" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+        <div class="offcanvas-header border-bottom border-white border-opacity-10">
+            <div class="d-flex align-items-center gap-2">
+                <div class="bsu-badge-icon" style="width:38px;height:38px;font-size:1.1rem;">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+                <div>
+                    <h6 class="offcanvas-title fw-bold mb-0 text-white" id="mobileSidebarLabel">SIA Dashboard</h6>
+                    <small class="text-white-50">BSU • College of Information Sciences</small>
+                </div>
+            </div>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column p-0">
+            <div class="sidebar-progress-box">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-semibold text-white-50">Quick Check Progress</span>
+                    <span class="badge bg-success rounded-pill" id="mobileProgressText">0 / 8</span>
+                </div>
+                <div class="progress" style="height: 6px; background-color: rgba(255,255,255,0.18);">
+                    <div class="progress-bar bg-success" id="mobileProgressBar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="8"></div>
+                </div>
+            </div>
+            <div class="sidebar-search">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-transparent border-end-0 text-white-50" style="border-color: rgba(255,255,255,0.18);">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="mobileSearch" class="form-control border-start-0" placeholder="Filter lecture modules...">
+                </div>
+            </div>
+            <nav class="sidebar-nav" id="mobileNav">
+                <div class="nav-section-label">Lecture Modules</div>
+                <a href="#section-1" class="sidebar-link mobile-nav-link active" data-module-link="1">
+                    <div class="sidebar-link-text"><i class="bi bi-compass nav-icon"></i><span>1. What is SIA?</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+                <a href="#section-2" class="sidebar-link mobile-nav-link" data-module-link="2">
+                    <div class="sidebar-link-text"><i class="bi bi-layers-fill nav-icon"></i><span>2. Key Components</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+                <a href="#section-3" class="sidebar-link mobile-nav-link" data-module-link="3">
+                    <div class="sidebar-link-text"><i class="bi bi-grid-3x3-gap-fill nav-icon"></i><span>3. Types of Architecture</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+                <a href="#section-4" class="sidebar-link mobile-nav-link" data-module-link="4">
+                    <div class="sidebar-link-text"><i class="bi bi-diagram-3-fill nav-icon"></i><span>4. Designing Architecture</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+                <a href="#section-5" class="sidebar-link mobile-nav-link" data-module-link="5">
+                    <div class="sidebar-link-text"><i class="bi bi-plugin nav-icon"></i><span>5. System Integration</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+                <a href="#section-6" class="sidebar-link mobile-nav-link" data-module-link="6">
+                    <div class="sidebar-link-text"><i class="bi bi-link-45deg nav-icon"></i><span>6. Types & Connectors</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+                <a href="#section-7" class="sidebar-link mobile-nav-link" data-module-link="7">
+                    <div class="sidebar-link-text"><i class="bi bi-hdd-network-fill nav-icon"></i><span>7. Integration Models</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+                <a href="#section-8" class="sidebar-link mobile-nav-link" data-module-link="8">
+                    <div class="sidebar-link-text"><i class="bi bi-check2-circle nav-icon"></i><span>8. Deployment & SIs</span></div>
+                    <i class="bi bi-check-circle-fill check-badge"></i>
+                </a>
+            </nav>
+            <div class="sidebar-footer mt-auto">
+                <div class="fw-semibold text-white">Lesson by: Airone Pol G. Bautista</div>
+                <div>Benguet State University</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="main-wrapper">
+
+        <!-- TOP HEADER -->
+        <header class="topbar px-3 px-md-4 py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-primary d-lg-none rounded-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Toggle Navigation">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <div>
+                    <div class="fw-bold text-primary-emphasis" style="font-size: 0.98rem;">Benguet State University</div>
+                    <div class="text-muted small">College of Information Sciences • La Trinidad, Benguet</div>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="progress-pill">
+                    <i class="bi bi-patch-check-fill text-success"></i>
+                    Modules Checked: <span id="headerProgressCount">0 / 8</span>
+                </span>
+                <span class="instructor-pill">
+                    <i class="bi bi-person-badge-fill text-primary"></i>
+                    Lesson by: Airone Pol G. Bautista
+                </span>
+            </div>
+        </header>
+
+        <!-- MAIN DASHBOARD BODY -->
+        <main class="container-fluid px-3 px-md-4 py-4">
+
+            <!-- Search Empty State -->
+            <div id="noResultsAlert" class="alert alert-info d-none rounded-4 shadow-sm" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                No lecture modules matched your filter. <button class="btn btn-sm btn-primary ms-2 rounded-pill" id="clearSearchBtn">Reset Filter</button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- MODULE 1: WHAT IS SIA?                    -->
+            <!-- ========================================== -->
+            <section id="section-1" class="lecture-section">
+                <div class="section-header-card mb-4">
+                    <div class="row align-items-center g-3">
+                        <div class="col-lg-8">
+                            <span class="badge bg-light text-primary fw-semibold px-3 py-2 rounded-pill mb-3">
+                                Republic of the Philippines • Benguet State University
+                            </span>
+                            <h1 class="display-6 fw-bold mb-2">Introduction to System Integration and Architecture (SIA)</h1>
+                            <p class="mb-0 text-white text-opacity-90 fs-6">
+                                College of Information Sciences • La Trinidad, Benguet<br>
+                                <strong>Lesson by: Airone Pol G. Bautista</strong>
+                            </p>
+                        </div>
+                        <div class="col-lg-4 text-lg-end">
+                            <div class="bg-white bg-opacity-10 border border-white border-opacity-25 rounded-4 p-3 d-inline-block text-start">
+                                <div class="small text-uppercase text-warning fw-bold mb-1">Course Module</div>
+                                <div class="fw-semibold fs-5">8 Interactive Modules</div>
+                                <div class="small text-white-50">With Scenario Quick Checks</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="content-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3"><i class="bi bi-bullseye fs-5"></i></span>
+                                <h5 class="fw-bold mb-0">Learning Objectives</h5>
+                            </div>
+                            <p class="text-muted small mb-3">By the end of the lecture, you should be able to know:</p>
+                            <ol class="list-group list-group-numbered list-group-flush">
+                                <li class="list-group-item px-0 py-2 border-light fw-medium">What is SIA</li>
+                                <li class="list-group-item px-0 py-2 border-light fw-medium">Relating SIA to another Course</li>
+                                <li class="list-group-item px-0 py-2 border-light fw-medium">Importance of SIA in the Other Fields</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="content-card p-4 h-100">
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3"><i class="bi bi-info-square fs-5"></i></span>
+                                <h5 class="fw-bold mb-0">I. What is SIA?</h5>
+                            </div>
+                            <p class="mb-3">
+                                SIA has two components: <span class="badge bg-primary">System Integration</span> and <span class="badge bg-info text-dark">System Architecture</span>.
+                            </p>
+                            <div class="p-3 rounded-3 bg-primary-subtle border border-primary border-opacity-25">
+                                <h6 class="fw-bold text-primary-emphasis mb-1">a. System</h6>
+                                <p class="mb-0 small text-dark">
+                                    A set of interconnected parts working together toward a common goal. Systems are designed to fulfill one or more functions and are foundational to engineering, IT, healthcare, and more.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="content-card p-4 h-100 border-start border-4 border-primary">
+                            <h6 class="fw-bold text-primary-emphasis mb-2"><i class="bi bi-arrows-angle-expand me-2 text-primary"></i>System Architecture vs. Software Architecture</h6>
+                            <p class="small text-secondary mb-2">
+                                <strong>Software architecture</strong> covers the internal structure of a software application (modules, layers, APIs, runtime behavior).
+                            </p>
+                            <p class="small text-secondary mb-0">
+                                <strong>System architecture</strong> is broader—it includes software, hardware, network, data storage, external systems, and humans in the loop (e.g., <strong>BSU SIAS System</strong> or <strong>Evaluation System</strong>).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="content-card p-4 h-100 border-start border-4 border-info">
+                            <h6 class="fw-bold text-primary-emphasis mb-2"><i class="bi bi-pencil-ruler me-2 text-info"></i>System Architecture vs. System Design</h6>
+                            <p class="small text-secondary mb-2">
+                                <strong>System architecture</strong> sets the high-level shape (<em>"what are the components and how do they relate?"</em>).
+                            </p>
+                            <p class="small text-secondary mb-0">
+                                <strong>System design</strong> fills in the details (<em>"how does each one actually work?"</em>).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Card Placeholder populated by JS -->
+                <div class="quiz-container" data-module-id="1"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 2: KEY COMPONENTS                  -->
+            <!-- ========================================== -->
+            <section id="section-2" class="lecture-section">
+                <div class="section-title-bar">
+                    <span class="section-number-badge">2</span>
+                    <h3 class="fw-bold mb-0 text-primary-emphasis">Key Components of System Architecture</h3>
+                </div>
+
+                <div class="content-card p-4 mb-4">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3">5-Layer System Architecture Stack Diagram</h6>
+                    <div class="layer-stack">
+                        <div class="layer-item layer-01">
+                            <div>
+                                <div class="small text-white-50 fw-semibold">LAYER 01</div>
+                                <div class="fw-bold fs-6">User Interface & Presentation</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="layer-chip">Web</span>
+                                <span class="layer-chip">Mobile</span>
+                                <span class="layer-chip">API consumers</span>
+                            </div>
+                        </div>
+                        <div class="layer-item layer-02">
+                            <div>
+                                <div class="small text-white-50 fw-semibold">LAYER 02</div>
+                                <div class="fw-bold fs-6">System Interfaces & APIs</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="layer-chip">API Gateway</span>
+                                <span class="layer-chip">Auth</span>
+                                <span class="layer-chip">Event bus</span>
+                            </div>
+                        </div>
+                        <div class="layer-item layer-03">
+                            <div>
+                                <div class="small text-white-50 fw-semibold">LAYER 03</div>
+                                <div class="fw-bold fs-6">Software & Application Logic</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="layer-chip">Microservices</span>
+                                <span class="layer-chip">Workflows</span>
+                                <span class="layer-chip">Libraries</span>
+                            </div>
+                        </div>
+                        <div class="layer-item layer-04">
+                            <div>
+                                <div class="small text-white-50 fw-semibold">LAYER 04</div>
+                                <div class="fw-bold fs-6">Data Flow & Storage</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="layer-chip">Databases</span>
+                                <span class="layer-chip">Object storage</span>
+                                <span class="layer-chip">Event streams</span>
+                            </div>
+                        </div>
+                        <div class="layer-item layer-05">
+                            <div>
+                                <div class="small text-white-50 fw-semibold">LAYER 05</div>
+                                <div class="fw-bold fs-6">Hardware & Infrastructure</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="layer-chip">Compute</span>
+                                <span class="layer-chip">Networking</span>
+                                <span class="layer-chip">Storage</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-server me-2"></i>Hardware & Infrastructure</h6>
+                            <p class="small text-secondary mb-0">Physical/virtual substrate, servers, cloud-native services, Infrastructure as Code (IaC), and autoscaling on demand.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-code-square me-2"></i>Software & Application Layers</h6>
+                            <p class="small text-secondary mb-0">Presentation layer, business logic layer, and data layer implementing separation of concerns for maintainability.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-diagram-2 me-2"></i>System Interfaces & APIs</h6>
+                            <p class="small text-secondary mb-0">Contracts between components, centralized API Gateway, user authentication, and traffic routing.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-database-fill-gear me-2"></i>Data Flow & Storage</h6>
+                            <p class="small text-secondary mb-0">Event streams, synchronous API calls, scheduled batch jobs, and data mesh distribution across domains.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-container" data-module-id="2"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 3: TYPES OF SYSTEM ARCHITECTURE    -->
+            <!-- ========================================== -->
+            <section id="section-3" class="lecture-section">
+                <div class="section-title-bar">
+                    <span class="section-number-badge">3</span>
+                    <h3 class="fw-bold mb-0 text-primary-emphasis">Types of System Architecture</h3>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <div class="arch-icon-box"><i class="bi bi-box-fill"></i></div>
+                            <h6 class="fw-bold">Monolithic Architecture</h6>
+                            <p class="small text-secondary mb-0">Single deployment, indivisible unit. Fast to build, hard to evolve when large.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <div class="arch-icon-box"><i class="bi bi-pc-display-horizontal"></i></div>
+                            <h6 class="fw-bold">Client-Server Architecture</h6>
+                            <p class="small text-secondary mb-0">Central server + clients. Standard pattern for web, mobile, and business apps.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <div class="arch-icon-box"><i class="bi bi-boxes"></i></div>
+                            <h6 class="fw-bold">Microservices Architecture</h6>
+                            <p class="small text-secondary mb-0">Independent services via HTTP/REST or messaging, own data models, distributed complexity.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <div class="arch-icon-box"><i class="bi bi-lightning-charge-fill"></i></div>
+                            <h6 class="fw-bold">Event-Driven (EDA)</h6>
+                            <p class="small text-secondary mb-0">Async via events and event bus. Decouples producers from consumers.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="content-card p-3 h-100">
+                            <div class="arch-icon-box"><i class="bi bi-cloud-fill"></i></div>
+                            <h6 class="fw-bold">Serverless Architecture</h6>
+                            <p class="small text-secondary mb-0">Short-lived managed functions. Great for spiky workloads; cold starts & vendor lock-in.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-xl-4">
+                        <div class="content-card p-3 h-100">
+                            <div class="arch-icon-box"><i class="bi bi-stack"></i></div>
+                            <h6 class="fw-bold">Layered Architecture</h6>
+                            <p class="small text-secondary mb-0">Presentation, logic, and data layers promoting separation of concerns.</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-12 col-xl-4">
+                        <div class="content-card p-3 h-100">
+                            <div class="arch-icon-box"><i class="bi bi-hexagon-fill"></i></div>
+                            <h6 class="fw-bold">Hexagonal (Ports & Adapters)</h6>
+                            <p class="small text-secondary mb-0">Isolates business logic at center with swappable adapters for DBs, UI, or APIs.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Overview Image Card -->
+                <div class="content-card p-3 p-md-4 mb-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                        <h6 class="fw-bold mb-0 text-primary-emphasis"><i class="bi bi-image me-2 text-primary"></i>Visual Overview: 5 Core System Architecture Patterns</h6>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">Diagram</span>
+                    </div>
+                    <img src="assets/image_c54a8f.png" alt="Types of System Architecture: Monolithic, Client-Server, Microservices, Event-Driven, Serverless" class="img-fluid rounded-3 shadow-sm border w-100" />
+                    <p class="small text-muted text-center mt-2 mb-0">
+                        <em>Comparison of Monolithic (Small teams), Client-Server (Business apps), Microservices (Large orgs), Event-Driven (Real-time pipelines), and Serverless (Spiky workloads).</em>
+                    </p>
+                </div>
+
+                <!-- Comparison Table -->
+                <div class="content-card overflow-hidden mb-4">
+                    <div class="p-3 bg-light border-bottom d-flex align-items-center justify-content-between">
+                        <h6 class="fw-bold mb-0 text-primary-emphasis"><i class="bi bi-table me-2"></i>Architecture Comparison Table</h6>
+                        <span class="badge bg-primary rounded-pill">7 Patterns</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sia mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Architecture Type</th>
+                                    <th>Best For</th>
+                                    <th>Scalability</th>
+                                    <th>Complexity</th>
+                                    <th>Key Trade-offs</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold text-primary-emphasis">Monolithic</td>
+                                    <td>Small teams, early products, single well-understood domains</td>
+                                    <td><span class="badge bg-secondary-subtle text-dark">Vertical</span></td>
+                                    <td><span class="badge bg-success-subtle text-success">Low → High</span></td>
+                                    <td>Fast to build and deploy, hard to evolve once large</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-primary-emphasis">Client-Server</td>
+                                    <td>Business applications, web apps, mobile backends</td>
+                                    <td><span class="badge bg-info-subtle text-info-emphasis">Good</span></td>
+                                    <td><span class="badge bg-success-subtle text-success">Low-Medium</span></td>
+                                    <td>Simple mental model, central server becomes the bottleneck</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-primary-emphasis">Microservices</td>
+                                    <td>Large engineering orgs, independently evolvable domains</td>
+                                    <td><span class="badge bg-primary-subtle text-primary">Horizontal per service</span></td>
+                                    <td><span class="badge bg-danger-subtle text-danger">High</span></td>
+                                    <td>Team autonomy, distributed systems complexity</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-primary-emphasis">Event-Driven</td>
+                                    <td>Real-time pipelines, integrations, async workflows</td>
+                                    <td><span class="badge bg-primary-subtle text-primary">Excellent</span></td>
+                                    <td><span class="badge bg-danger-subtle text-danger">High</span></td>
+                                    <td>Loose coupling, harder to trace causality</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-primary-emphasis">Serverless</td>
+                                    <td>Spiky workloads, glue code, event processors</td>
+                                    <td><span class="badge bg-primary-subtle text-primary">Automatic</span></td>
+                                    <td><span class="badge bg-warning-subtle text-warning-emphasis">Medium</span></td>
+                                    <td>No server management, cold starts and vendor lock-in</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-primary-emphasis">Layered</td>
+                                    <td>Almost any system internally</td>
+                                    <td><span class="badge bg-secondary-subtle text-dark">Per layer</span></td>
+                                    <td><span class="badge bg-success-subtle text-success">Low</span></td>
+                                    <td>Separation of concerns, cross-layer changes ripple</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-primary-emphasis">Hexagonal (Ports & Adapters)</td>
+                                    <td>Long-lived business logic, testability</td>
+                                    <td><span class="badge bg-secondary-subtle text-dark">Pattern, not deployment</span></td>
+                                    <td><span class="badge bg-warning-subtle text-warning-emphasis">Medium</span></td>
+                                    <td>Framework-swappable, higher upfront investment</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="quiz-container" data-module-id="3"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 4: DESIGNING SYSTEM ARCHITECTURE   -->
+            <!-- ========================================== -->
+            <section id="section-4" class="lecture-section">
+                <div class="section-title-bar">
+                    <span class="section-number-badge">4</span>
+                    <h3 class="fw-bold mb-0 text-primary-emphasis">Designing a System Architecture</h3>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">01</div>
+                            <h6 class="fw-bold">Define Requirements & Constraints</h6>
+                            <p class="small text-secondary mb-0">Separate functional vs. non-functional requirements and document hard constraints before drawing diagrams.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">02</div>
+                            <h6 class="fw-bold">Choose Architecture Pattern</h6>
+                            <p class="small text-secondary mb-0">Match to team size & workload using AWS Well-Architected Framework (6 pillars) and Google Cloud Well-Architected Framework.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">03</div>
+                            <h6 class="fw-bold">Map Dependencies & Data Flows</h6>
+                            <p class="small text-secondary mb-0">Map services, databases, and integrations. Avoid stale PowerPoint maps by using live architecture visibility tools.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">04</div>
+                            <h6 class="fw-bold">Plan Scalability & Resilience</h6>
+                            <p class="small text-secondary mb-0">Circuit breakers, retries with backoff, graceful degradation, horizontal scaling, and observability (logging, monitoring, tracing).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-7">
+                        <div class="content-card p-4 h-100">
+                            <h6 class="fw-bold text-primary mb-2">AWS Well-Architected Framework (6 Pillars)</h6>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3">Operational Excellence</span>
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3">Security</span>
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3">Reliability</span>
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3">Performance Efficiency</span>
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3">Cost Optimization</span>
+                                <span class="badge bg-primary-subtle text-primary p-2 rounded-3">Sustainability</span>
+                            </div>
+                            <div class="p-3 rounded-3 bg-info-subtle border border-info border-opacity-25 small">
+                                <i class="bi bi-graph-up-arrow text-primary me-1"></i>
+                                <strong>Gartner Forecast:</strong> Over <strong>40%</strong> of leading enterprises will adopt hybrid computing paradigm architectures by <strong>2028</strong>, up from <strong>8%</strong> today.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="content-card p-4 h-100">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-easel2 me-2"></i>Diagram Best Practices</h6>
+                            <ul class="small text-secondary mb-0 ps-3">
+                                <li class="mb-1">Include every important component clearly.</li>
+                                <li class="mb-1">Label connections with direction & protocol.</li>
+                                <li class="mb-1">Show external systems at the boundary.</li>
+                                <li class="mb-1">Provide a clear title.</li>
+                                <li>Add annotations for failure modes, scaling behavior, and rationale.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-container" data-module-id="4"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 5: WHAT IS SYSTEM INTEGRATION?     -->
+            <!-- ========================================== -->
+            <section id="section-5" class="lecture-section">
+                <div class="section-title-bar">
+                    <span class="section-number-badge">5</span>
+                    <h3 class="fw-bold mb-0 text-primary-emphasis">What is System Integration?</h3>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="content-card p-4 h-100">
+                            <h5 class="fw-bold text-primary mb-2">System Integration Defined</h5>
+                            <p class="small text-secondary mb-3">
+                                Also referred to as IT or software integration: the process of joining software and hardware modules into one cohesive infrastructure so they can share information and processes smoothly.
+                            </p>
+                            <h6 class="fw-bold mb-2">Why do we need it?</h6>
+                            <ul class="small text-secondary mb-0 ps-3">
+                                <li class="mb-1">Solve poor productivity & siloed infrastructure.</li>
+                                <li class="mb-1">Prevent uninformed decision-making & incomplete data.</li>
+                                <li class="mb-1">Enable in-depth analytics with accurate, synced data.</li>
+                                <li>Lower cost compared to replacing disjointed parts.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="content-card p-4 h-100">
+                            <h6 class="fw-bold text-primary-emphasis mb-2">System Integration vs. Data Integration</h6>
+                            <p class="small text-secondary mb-3">
+                                <strong>System integration</strong> connects disparate systems to facilitate access to information and real-time workflows, while <strong>data integration</strong> gathers data from different sources into one storage (e.g., data warehouse) for a unified view.
+                            </p>
+                            <h6 class="fw-bold text-primary-emphasis mb-2">Key Challenges</h6>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-danger-subtle text-danger p-2 rounded-3">Compatibility issues</span>
+                                <span class="badge bg-danger-subtle text-danger p-2 rounded-3">Security & compliance</span>
+                                <span class="badge bg-danger-subtle text-danger p-2 rounded-3">Resource constraints</span>
+                                <span class="badge bg-danger-subtle text-danger p-2 rounded-3">Maintenance & upgrades</span>
+                                <span class="badge bg-danger-subtle text-danger p-2 rounded-3">Change management</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-container" data-module-id="5"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 6: INTEGRATION TYPES & CONNECTORS  -->
+            <!-- ========================================== -->
+            <section id="section-6" class="lecture-section">
+                <div class="section-title-bar">
+                    <span class="section-number-badge">6</span>
+                    <h3 class="fw-bold mb-0 text-primary-emphasis">Integration Types & Connectors</h3>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <span class="badge bg-primary mb-2">Legacy</span>
+                            <h6 class="fw-bold">Legacy System Integration</h6>
+                            <p class="small text-secondary mb-0">Connecting modern apps to outdated systems (e.g., legacy CRM to data warehouse or TMS).</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <span class="badge bg-primary mb-2">EAI</span>
+                            <h6 class="fw-bold">Enterprise Application</h6>
+                            <p class="small text-secondary mb-0">Unifying accounting, HR, inventory, ERP, and CRM subsystems inside one business.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <span class="badge bg-primary mb-2">Third-Party</span>
+                            <h6 class="fw-bold">Third-Party Integration</h6>
+                            <p class="small text-secondary mb-0">Adding features via PayPal, Stripe, WebMoney, Facebook, LinkedIn, YouTube, etc.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="content-card p-3 h-100">
+                            <span class="badge bg-primary mb-2">B2B</span>
+                            <h6 class="fw-bold">Business-to-Business</h6>
+                            <p class="small text-secondary mb-0">Connecting systems of two or more organizations (e.g., retailer purchasing to supplier ERP).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card p-4 mb-4">
+                    <h6 class="fw-bold text-primary-emphasis mb-3"><i class="bi bi-link-45deg me-2 text-primary"></i>Ways to Connect Systems</h6>
+                    <div class="row g-3">
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <div class="fw-bold text-primary mb-1">APIs</div>
+                                <div class="small text-secondary">Application Programming Interfaces for standardized data & functionality exchange.</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <div class="fw-bold text-primary mb-1">Middleware</div>
+                                <div class="small text-secondary">Software layer gluing distributed systems (e.g., API gateway, messaging, auth).</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <div class="fw-bold text-primary mb-1">Webhooks</div>
+                                <div class="small text-secondary">Real-time HTTP callbacks triggered automatically when specific events occur.</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <div class="fw-bold text-primary mb-1">EDI</div>
+                                <div class="small text-secondary">Electronic Data Interchange via VAN or direct Internet connections.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-container" data-module-id="6"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 7: INTEGRATION ARCHITECTURAL MODELS -->
+            <!-- ========================================== -->
+            <section id="section-7" class="lecture-section">
+                <div class="section-title-bar">
+                    <span class="section-number-badge">7</span>
+                    <h3 class="fw-bold mb-0 text-primary-emphasis">Integration Architectural Models</h3>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <!-- Point-to-Point -->
+                    <div class="col-lg-4">
+                        <div class="content-card p-3 h-100">
+                            <h6 class="fw-bold text-primary-emphasis mb-2">Point-to-Point (Star/Spaghetti)</h6>
+                            <div class="diagram-box mb-3">
+                                <svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">
+                                    <g stroke="#0d6efd" stroke-width="1.8" opacity="0.65">
+                                        <line x1="130" y1="22" x2="45" y2="55"/><line x1="130" y1="22" x2="215" y2="55"/>
+                                        <line x1="130" y1="22" x2="45" y2="115"/><line x1="130" y1="22" x2="215" y2="115"/>
+                                        <line x1="45" y1="55" x2="215" y2="55"/><line x1="45" y1="55" x2="45" y2="115"/>
+                                        <line x1="45" y1="55" x2="215" y2="115"/><line x1="215" y1="55" x2="45" y2="115"/>
+                                        <line x1="215" y1="55" x2="215" y2="115"/><line x1="45" y1="115" x2="215" y2="115"/>
+                                    </g>
+                                    <rect x="98" y="8" width="64" height="26" rx="6" fill="#0b2545"/><text x="130" y="25" fill="#fff" font-size="10" text-anchor="middle" font-family="Inter">ERP</text>
+                                    <rect x="13" y="42" width="64" height="26" rx="6" fill="#0d6efd"/><text x="45" y="59" fill="#fff" font-size="10" text-anchor="middle" font-family="Inter">SCM</text>
+                                    <rect x="183" y="42" width="64" height="26" rx="6" fill="#0d6efd"/><text x="215" y="59" fill="#fff" font-size="10" text-anchor="middle" font-family="Inter">TMS</text>
+                                    <rect x="13" y="102" width="64" height="26" rx="6" fill="#134074"/><text x="45" y="119" fill="#fff" font-size="10" text-anchor="middle" font-family="Inter">WMS</text>
+                                    <rect x="183" y="102" width="64" height="26" rx="6" fill="#134074"/><text x="215" y="119" fill="#fff" font-size="10" text-anchor="middle" font-family="Inter">CRM</text>
+                                </svg>
+                            </div>
+                            <p class="small text-secondary mb-0">Direct connections between apps. <strong>6 modules = 15 integrations.</strong> Fast for small systems, hard to scale.</p>
+                        </div>
+                    </div>
+
+                    <!-- Hub-and-Spoke -->
+                    <div class="col-lg-4">
+                        <div class="content-card p-3 h-100">
+                            <h6 class="fw-bold text-primary-emphasis mb-2">Hub-and-Spoke Model</h6>
+                            <div class="diagram-box mb-3">
+                                <svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">
+                                    <g stroke="#0d6efd" stroke-width="2">
+                                        <line x1="130" y1="75" x2="45" y2="30"/><line x1="130" y1="75" x2="215" y2="30"/>
+                                        <line x1="130" y1="75" x2="45" y2="120"/><line x1="130" y1="75" x2="215" y2="120"/>
+                                    </g>
+                                    <rect x="82" y="56" width="96" height="38" rx="8" fill="#0b2545"/>
+                                    <text x="130" y="79" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="Inter">Central Hub</text>
+                                    <rect x="15" y="17" width="60" height="24" rx="5" fill="#0d6efd"/><text x="45" y="33" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">SCM</text>
+                                    <rect x="185" y="17" width="60" height="24" rx="5" fill="#0d6efd"/><text x="215" y="33" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">TMS</text>
+                                    <rect x="15" y="108" width="60" height="24" rx="5" fill="#0d6efd"/><text x="45" y="124" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">WMS</text>
+                                    <rect x="185" y="108" width="60" height="24" rx="5" fill="#0d6efd"/><text x="215" y="124" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">CRM</text>
+                                </svg>
+                            </div>
+                            <p class="small text-secondary mb-0">Central hub (message broker) + individual adapters. Higher security & simplicity, but hub can become a bottleneck.</p>
+                        </div>
+                    </div>
+
+                    <!-- ESB -->
+                    <div class="col-lg-4">
+                        <div class="content-card p-3 h-100">
+                            <h6 class="fw-bold text-primary-emphasis mb-2">Enterprise Service Bus (ESB)</h6>
+                            <div class="diagram-box mb-3">
+                                <svg viewBox="0 0 260 150" xmlns="http://www.w3.org/2000/svg">
+                                    <rect x="20" y="60" width="220" height="30" rx="8" fill="#0b2545"/>
+                                    <text x="130" y="79" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="Inter">ESB Messaging Backbone</text>
+                                    <g stroke="#0d6efd" stroke-width="2">
+                                        <line x1="55" y1="36" x2="55" y2="60"/><line x1="130" y1="36" x2="130" y2="60"/><line x1="205" y1="36" x2="205" y2="60"/>
+                                        <line x1="55" y1="90" x2="55" y2="114"/><line x1="130" y1="90" x2="130" y2="114"/><line x1="205" y1="90" x2="205" y2="114"/>
+                                    </g>
+                                    <rect x="25" y="12" width="60" height="24" rx="5" fill="#0d6efd"/><text x="55" y="28" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">ERP</text>
+                                    <rect x="100" y="12" width="60" height="24" rx="5" fill="#0d6efd"/><text x="130" y="28" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">SCM</text>
+                                    <rect x="175" y="12" width="60" height="24" rx="5" fill="#0d6efd"/><text x="205" y="28" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">TMS</text>
+                                    <rect x="25" y="114" width="60" height="24" rx="5" fill="#134074"/><text x="55" y="130" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">VMS</text>
+                                    <rect x="100" y="114" width="60" height="24" rx="5" fill="#134074"/><text x="130" y="130" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">WMS</text>
+                                    <rect x="175" y="114" width="60" height="24" rx="5" fill="#134074"/><text x="205" y="130" fill="#fff" font-size="9" text-anchor="middle" font-family="Inter">CRM</text>
+                                </svg>
+                            </div>
+                            <p class="small text-secondary mb-0">Decoupled messaging backbone with adapter + integration engine per system. Ideal for large enterprise EAI.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quiz-container" data-module-id="7"></div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- MODULE 8: DEPLOYMENT, STEPS & INTEGRATORS -->
+            <!-- ========================================== -->
+            <section id="section-8" class="lecture-section">
+                <div class="section-title-bar">
+                    <span class="section-number-badge">8</span>
+                    <h3 class="fw-bold mb-0 text-primary-emphasis">Deployment, Steps & System Integrators</h3>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="content-card p-4 h-100 border-top border-4 border-primary">
+                            <h6 class="fw-bold text-primary mb-2"><i class="bi bi-cloud-check-fill me-2"></i>Integration Platform as a Service (iPaaS)</h6>
+                            <p class="small text-secondary mb-2">
+                                Cloud-based integration solutions with pre-built connectors handling data transformation and shipping across cloud/SaaS apps.
+                            </p>
+                            <div class="small mb-0">
+                                <strong>Top Vendors:</strong>
+                                <span class="badge bg-primary-subtle text-primary">Workato</span>
+                                <span class="badge bg-primary-subtle text-primary">Boomi</span>
+                                <span class="badge bg-primary-subtle text-primary">Celigo</span>
+                                <span class="badge bg-primary-subtle text-primary">Martini</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="content-card p-4 h-100 border-top border-4 border-info">
+                            <h6 class="fw-bold text-info-emphasis mb-2"><i class="bi bi-clouds-fill me-2 text-info"></i>Hybrid Integration Platform (HIP)</h6>
+                            <p class="small text-secondary mb-2">
+                                Bridges on-premises legacy servers, private cloud, and public cloud using protocol connectors (HTTP, TCP, JMS) and message formatters (JSON, XML).
+                            </p>
+                            <div class="small mb-0">
+                                <strong>Top Vendors:</strong>
+                                <span class="badge bg-info-subtle text-info-emphasis">Axway</span>
+                                <span class="badge bg-info-subtle text-info-emphasis">Cleo</span>
+                                <span class="badge bg-info-subtle text-info-emphasis">Software AG</span>
+                                <span class="badge bg-info-subtle text-info-emphasis">MuleSoft (Salesforce)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">1</div>
+                            <h6 class="fw-bold">Planning & Feasibility Analysis</h6>
+                            <p class="small text-secondary mb-0">Assess existing systems, define requirements, scope, schedule, cost, and risk mitigation plans.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">2</div>
+                            <h6 class="fw-bold">Architecture Modeling</h6>
+                            <p class="small text-secondary mb-0">Choose an integration model and design blueprints detailing how systems communicate.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">3</div>
+                            <h6 class="fw-bold">Implementation</h6>
+                            <p class="small text-secondary mb-0">Thoroughly test data transmission across modules. Agile project management is recommended.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <div class="process-step-card">
+                            <div class="step-num-pill">4</div>
+                            <h6 class="fw-bold">Maintenance</h6>
+                            <p class="small text-secondary mb-0">Schedule routine performance diagnostics to ensure seamless, error-free operation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card p-4 mb-4">
+                    <h5 class="fw-bold text-primary-emphasis mb-2"><i class="bi bi-people-fill text-primary me-2"></i>What is the Role of System Integrators (SIs)?</h5>
+                    <p class="small text-secondary mb-3">
+                        A system integrator (SI) is an individual or company that helps clients bridge scattered computer subsystems from different vendors, ensuring they function harmoniously. SIs handle planning, regulating, testing, and maintaining computer operations.
+                    </p>
+                    <div class="small fw-semibold mb-2 text-muted text-uppercase">Well-Known SI Companies</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-dark px-3 py-2 rounded-pill">Accenture</span>
+                        <span class="badge bg-dark px-3 py-2 rounded-pill">Deloitte</span>
+                        <span class="badge bg-dark px-3 py-2 rounded-pill">Cognizant</span>
+                        <span class="badge bg-dark px-3 py-2 rounded-pill">IBM</span>
+                        <span class="badge bg-dark px-3 py-2 rounded-pill">Oracle</span>
+                    </div>
+                </div>
+
+                <div class="quiz-container" data-module-id="8"></div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="mt-auto bg-white border-top py-3 px-4 text-center small text-muted">
+            <strong>Benguet State University</strong> • College of Information Sciences • La Trinidad, Benguet<br>
+            Introduction to System Integration and Architecture (SIA) — Lesson by: <strong>Airone Pol G. Bautista</strong>
+        </footer>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom Dashboard & Quiz Script -->
+    <script>
+        const scenarioQuizzes = {
+            1: {
+                title: "Module 1 Quick Check: Scenario Challenge",
+                scenario: "A university IT team is reviewing the BSU SIAS platform. They are mapping out not only the web application code, but also the campus servers, network switches, student database storage, and how faculty/students interact with the system.",
+                question: "Which concept best describes this broad, holistic view?",
+                options: [
+                    { key: "A", text: "Software Architecture" },
+                    { key: "B", text: "System Architecture" },
+                    { key: "C", text: "System Design" },
+                    { key: "D", text: "Code Refactoring" }
+                ],
+                correct: "B",
+                explanation: "System Architecture is broader than software architecture—it encompasses software, hardware, networking, data storage, external systems, and the humans in the loop (such as students and faculty using BSU SIAS)."
+            },
+            2: {
+                title: "Module 2 Quick Check: Scenario Challenge",
+                scenario: "You are building a simple web page for a school project using only HTML and CSS.",
+                question: "Which layer of the system architecture are you working in?",
+                options: [
+                    { key: "A", text: "Hardware & Infrastructure" },
+                    { key: "B", text: "User Interface & Presentation Layer" },
+                    { key: "C", text: "Data Flow & Storage Layer" },
+                    { key: "D", text: "System Interfaces & APIs" }
+                ],
+                correct: "B",
+                explanation: "HTML structures the content and CSS styles how it looks in the browser, which belongs directly to Layer 01: User Interface & Presentation — the part of the system that users directly see and interact with."
+            },
+            3: {
+                title: "Module 3 Quick Check: Scenario Challenge",
+                scenario: "A small startup team of 4 developers needs to launch their Minimum Viable Product (MVP) as quickly as possible for a single, well-understood business domain with minimal operational overhead.",
+                question: "Which architecture type is the best initial fit for this team?",
+                options: [
+                    { key: "A", text: "Microservices Architecture" },
+                    { key: "B", text: "Event-Driven Architecture" },
+                    { key: "C", text: "Monolithic Architecture" },
+                    { key: "D", text: "Complex Multi-Region Distributed Architecture" }
+                ],
+                correct: "C",
+                explanation: "Monolithic Architecture is ideal for small teams and early products because everything lives in a single codebase and deployment unit, making it fast to build, test, and deploy without distributed systems complexity."
+            },
+            4: {
+                title: "Module 4 Quick Check: Scenario Challenge",
+                scenario: "Before drawing any architecture diagrams for a new government portal, the project team documents that it must handle 5,000 concurrent users, maintain 99.9% uptime, and strictly host all data within a specific country.",
+                question: "Which step of designing a system architecture is the team currently performing?",
+                options: [
+                    { key: "A", text: "Step 1: Define Requirements & Constraints" },
+                    { key: "B", text: "Step 3: Map Dependencies & Data Flows" },
+                    { key: "C", text: "Step 4: Plan Scalability & Resilience" },
+                    { key: "D", text: "Routine Maintenance Diagnostics" }
+                ],
+                correct: "A",
+                explanation: "Step 1 requires defining functional requirements (what the system must do), non-functional targets (performance, uptime), and hard constraints (regional data residency) before selecting an architecture pattern."
+            },
+            5: {
+                title: "Module 5 Quick Check: Scenario Challenge",
+                scenario: "A university connects its Enrollment System, Cashiering System, and Library System so that when a student pays tuition, their library borrowing privileges are automatically unlocked in real time across the separate applications.",
+                question: "What is this process primarily an example of?",
+                options: [
+                    { key: "A", text: "Data Integration" },
+                    { key: "B", text: "System Integration" },
+                    { key: "C", text: "Manual Batch Archiving" },
+                    { key: "D", text: "Server Virtualization" }
+                ],
+                correct: "B",
+                explanation: "System Integration connects disparate existing systems so they can communicate and share real-time workflows. By contrast, Data Integration focuses on consolidating data from different sources into one storage (like a data warehouse) for analytics."
+            },
+            6: {
+                title: "Module 6 Quick Check: Scenario Challenge",
+                scenario: "An e-commerce store does not want to build its own credit card processing engine from scratch. Instead, it connects to PayPal and Stripe to process payments and receive instant HTTP callbacks whenever a transaction succeeds.",
+                question: "Which integration type and connectors are being used here?",
+                options: [
+                    { key: "A", text: "Legacy System Integration using paper forms" },
+                    { key: "B", text: "Third-Party System Integration using APIs and Webhooks" },
+                    { key: "C", text: "On-Premises Mainframe Batching" },
+                    { key: "D", text: "Point-to-Point Database Cloning" }
+                ],
+                correct: "B",
+                explanation: "Connecting to external services like PayPal or Stripe to expand functionality is Third-Party Integration. APIs handle standardized payment requests, and Webhooks deliver real-time event notifications (HTTP callbacks) when transactions complete."
+            },
+            7: {
+                title: "Module 7 Quick Check: Scenario Challenge",
+                scenario: "A growing company has 6 software modules directly wired to each other, resulting in 15 messy 'spaghetti' integrations that break whenever one module updates. To simplify and secure communication, they introduce a central message broker with individual adapters.",
+                question: "Which integration architectural model are they switching to?",
+                options: [
+                    { key: "A", text: "Point-to-Point (Star/Spaghetti) Model" },
+                    { key: "B", text: "Hub-and-Spoke Model" },
+                    { key: "C", text: "Monolithic Single-File Model" },
+                    { key: "D", text: "Direct Peer-to-Peer Mesh" }
+                ],
+                correct: "B",
+                explanation: "The Hub-and-Spoke model replaces messy direct Point-to-Point connections with a central hub (message broker) that translates and routes messages, so each subsystem only maintains a single adapter connection."
+            },
+            8: {
+                title: "Module 8 Quick Check: Scenario Challenge",
+                scenario: "A large enterprise needs to keep its critical legacy servers running on-premises while seamlessly connecting them to modern SaaS apps in the public cloud and a private cloud database—and wants a proven platform plus specialists like Accenture or IBM to help execute it.",
+                question: "Which deployment platform best bridges on-premises legacy servers and cloud applications?",
+                options: [
+                    { key: "A", text: "Local Standalone Desktop App" },
+                    { key: "B", text: "Hybrid Integration Platform (HIP)" },
+                    { key: "C", text: "Offline Spreadsheet Export" },
+                    { key: "D", text: "Single-Tenant Monolith" }
+                ],
+                correct: "B",
+                explanation: "A Hybrid Integration Platform (HIP) specifically bridges on-premises legacy hardware, private clouds, and public cloud SaaS applications into one unified ecosystem, often implemented with the expertise of System Integrators (SIs) like Accenture, Deloitte, or IBM."
+            }
+        };
+
+        const completedModules = new Set();
+        const totalModules = 8;
+
+        function updateProgressUI() {
+            const count = completedModules.size;
+            const percent = (count / totalModules) * 100;
+
+            const headerCount = document.getElementById('headerProgressCount');
+            const sidebarText = document.getElementById('sidebarProgressText');
+            const sidebarBar = document.getElementById('sidebarProgressBar');
+            const mobileText = document.getElementById('mobileProgressText');
+            const mobileBar = document.getElementById('mobileProgressBar');
+
+            if (headerCount) headerCount.textContent = `${count} / ${totalModules}`;
+            if (sidebarText) sidebarText.textContent = `${count} / ${totalModules}`;
+            if (sidebarBar) {
+                sidebarBar.style.width = `${percent}%`;
+                sidebarBar.setAttribute('aria-valuenow', count);
+            }
+            if (mobileText) mobileText.textContent = `${count} / ${totalModules}`;
+            if (mobileBar) {
+                mobileBar.style.width = `${percent}%`;
+                mobileBar.setAttribute('aria-valuenow', count);
+            }
+        }
+
+        function markSidebarCompleted(moduleId) {
+            document.querySelectorAll(`[data-module-link="${moduleId}"]`).forEach(link => {
+                link.classList.add('completed');
+            });
+        }
+
+        function renderQuizzes() {
+            document.querySelectorAll('.quiz-container').forEach(container => {
+                const modId = container.getAttribute('data-module-id');
+                const quiz = scenarioQuizzes[modId];
+                if (!quiz) return;
+
+                const optionsHTML = quiz.options.map(opt => `
+                    <div class="col-md-6">
+                        <button type="button" class="quiz-option-btn" data-module="${modId}" data-key="${opt.key}">
+                            <span class="opt-letter">${opt.key}</span>
+                            <span>${opt.text}</span>
+                        </button>
+                    </div>
+                `).join('');
+
+                container.innerHTML = `
+                    <div class="quiz-card p-4" id="quiz-card-${modId}">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-primary p-2 rounded-3"><i class="bi bi-lightbulb-fill"></i></span>
+                                <h6 class="fw-bold mb-0 text-primary-emphasis">${quiz.title}</h6>
+                            </div>
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill" id="quiz-status-${modId}">Unanswered</span>
+                        </div>
+                        <p class="small text-secondary mb-2"><strong>Scenario:</strong> ${quiz.scenario}</p>
+                        <p class="fw-semibold text-dark mb-3">${quiz.question}</p>
+                        <div class="row g-2 mb-3">
+                            ${optionsHTML}
+                        </div>
+                        <div id="quiz-feedback-${modId}" class="d-none"></div>
+                    </div>
+                `;
+            });
+
+            // Attach click handlers
+            document.querySelectorAll('.quiz-option-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const modId = btn.getAttribute('data-module');
+                    const chosenKey = btn.getAttribute('data-key');
+                    const quiz = scenarioQuizzes[modId];
+                    const card = document.getElementById(`quiz-card-${modId}`);
+                    const statusBadge = document.getElementById(`quiz-status-${modId}`);
+                    const feedbackEl = document.getElementById(`quiz-feedback-${modId}`);
+
+                    // Reset previous wrong state only if not already solved
+                    if (completedModules.has(modId)) return;
+
+                    const siblingButtons = card.querySelectorAll('.quiz-option-btn');
+                    siblingButtons.forEach(b => b.classList.remove('btn-danger', 'btn-success'));
+
+                    if (chosenKey === quiz.correct) {
+                        btn.classList.add('btn-success');
+                        card.classList.add('quiz-solved');
+                        statusBadge.className = 'badge bg-success rounded-pill';
+                        statusBadge.innerHTML = '<i class="bi bi-check-lg me-1"></i>Completed';
+
+                        feedbackEl.className = 'alert alert-success rounded-3 mb-0 mt-2';
+                        feedbackEl.innerHTML = `
+                            <div class="fw-bold mb-1"><i class="bi bi-check-circle-fill me-1"></i>Correct!</div>
+                            <div class="small">${quiz.explanation}</div>
+                        `;
+
+                        // Disable all buttons after correct answer
+                        siblingButtons.forEach(b => {
+                            if (b !== btn) b.disabled = true;
+                        });
+
+                        completedModules.add(modId);
+                        markSidebarCompleted(modId);
+                        updateProgressUI();
+                    } else {
+                        btn.classList.add('btn-danger');
+                        statusBadge.className = 'badge bg-warning text-dark rounded-pill';
+                        statusBadge.textContent = 'Try Again';
+
+                        feedbackEl.className = 'alert alert-danger rounded-3 mb-0 mt-2';
+                        feedbackEl.innerHTML = `
+                            <div class="fw-semibold small"><i class="bi bi-exclamation-triangle-fill me-1"></i>Not quite right — try again!</div>
+                        `;
+                    }
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderQuizzes();
+
+            const sections = document.querySelectorAll('.lecture-section');
+            const navLinks = document.querySelectorAll('.sidebar-link');
+            const desktopSearch = document.getElementById('desktopSearch');
+            const mobileSearch = document.getElementById('mobileSearch');
+            const noResultsAlert = document.getElementById('noResultsAlert');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+            // Active link highlighting on scroll
+            const observerOptions = {
+                root: null,
+                rootMargin: '-20% 0px -65% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => observer.observe(section));
+
+            // Close mobile offcanvas when clicking a link
+            const mobileOffcanvasEl = document.getElementById('mobileSidebar');
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    const bsOffcanvas = bootstrap.Offcanvas.getInstance(mobileOffcanvasEl);
+                    if (bsOffcanvas) bsOffcanvas.hide();
+                });
+            });
+
+            // Filter sections by search query
+            function filterSections(query) {
+                const term = query.trim().toLowerCase();
+                let visibleCount = 0;
+
+                sections.forEach(section => {
+                    const text = section.textContent.toLowerCase();
+                    if (!term || text.includes(term)) {
+                        section.classList.remove('section-hidden');
+                        visibleCount++;
+                    } else {
+                        section.classList.add('section-hidden');
+                    }
+                });
+
+                if (visibleCount === 0) {
+                    noResultsAlert.classList.remove('d-none');
+                } else {
+                    noResultsAlert.classList.add('d-none');
+                }
+            }
+
+            if (desktopSearch) {
+                desktopSearch.addEventListener('input', (e) => {
+                    if (mobileSearch) mobileSearch.value = e.target.value;
+                    filterSections(e.target.value);
+                });
+            }
+
+            if (mobileSearch) {
+                mobileSearch.addEventListener('input', (e) => {
+                    if (desktopSearch) desktopSearch.value = e.target.value;
+                    filterSections(e.target.value);
+                });
+            }
+
+            if (clearSearchBtn) {
+                clearSearchBtn.addEventListener('click', () => {
+                    if (desktopSearch) desktopSearch.value = '';
+                    if (mobileSearch) mobileSearch.value = '';
+                    filterSections('');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
